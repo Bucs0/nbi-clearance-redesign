@@ -1,3 +1,6 @@
+import { useStore } from '../store.jsx';
+import { BackLink, goBack } from '../ui.jsx';
+
 // Before/after map: every audit finding paired with the redesign change that resolves it.
 const ROWS = [
   ['F1', 4, 'H3 · H5', 'Details become permanent after one confirmation; one wrong letter means re-registering', 'Review screen with full summary + Edit per section; AI pre-submission check; edits stay open until payment', '#/apply'],
@@ -23,13 +26,19 @@ const ROWS = [
 ];
 
 export default function Changes() {
+  const { state, update } = useStore();
   return (
     <>
+      <BackLink onClick={() => goBack('/')} />
       <div className="page-head">
         <span className="eyebrow">Design rationale</span>
         <h1>What changed, and why</h1>
       </div>
-      <p className="lead">Each change in this prototype maps to a finding from the heuristic audit of the current site (Nielsen's 10 heuristics; severity 1 cosmetic to 4 catastrophic). Tip: turn on <b>Demo controls</b>, then <b>Show heuristic tags</b>, to see these labels inside the screens.</p>
+      <p className="lead">Each change in this prototype maps to a finding from the heuristic audit of the current site (Nielsen's 10 heuristics; severity 1 cosmetic to 4 catastrophic).</p>
+      <label className="check" style={{ marginBottom: '1rem' }}>
+        <input type="checkbox" checked={state.demo.showTags} onChange={(e) => update((s) => ({ demo: { ...s.demo, showTags: e.target.checked } }))} />
+        <span>Show these labels (F# · H#) inside the screens</span>
+      </label>
       <div className="table-wrap">
         <table className="table">
           <thead><tr><th>#</th><th>Severity</th><th>Heuristic</th><th>Before (current site)</th><th>After (this redesign)</th><th></th></tr></thead>

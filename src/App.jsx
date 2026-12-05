@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as I from './icons.jsx';
-import { useStore, useRoute, useT, go } from './store.jsx';
+import { useStore, useRoute, useT } from './store.jsx';
 import { Toast } from './ui.jsx';
-import { SAMPLE_PROFILE } from './data.js';
-import { useTests, TASKS, PARTICIPANTS, PERSONA, startTask, finishTask, cancelTask } from './usability.js';
 import Home from './pages/Home.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -22,23 +20,13 @@ const ROUTES = {
 };
 // The design-rationale page is written for the class, in English.
 const ENGLISH_ONLY = ['/changes'];
-const TEST_ACCOUNT = { email: 'juan.delacruz@example.com', mobile: '09171234567', hasPrevious: 'no', verified: true };
 
 export default function App() {
   const path = useRoute();
-  const { state, notify } = useStore();
+  const { state } = useStore();
   const t = useT();
-  const tests = useTests();
   const Page = ROUTES[path] || Home;
   const needsAccount = ['/dashboard', '/apply', '/appointment', '/payment', '/reference'].includes(path) && !state.account?.verified;
-
-  // Usability test: stop the clock as soon as the task's goal is reached.
-  useEffect(() => {
-    const a = tests.active;
-    if (!a) return;
-    const task = TASKS.find((x) => x.id === a.task);
-    if (task?.goal(state)) { finishTask('success', state); notify(t('Task complete. Thank you!', 'Tapos na ang gawain. Salamat!')); }
-  }, [state, tests.active]); // eslint-disable-line
 
   return (
     <>
@@ -73,7 +61,6 @@ export default function App() {
         <a href="#/changes">{t('What changed, and why', 'Ano ang binago, at bakit')}</a>
         <span>{t('Help: 0917 000 0000 (demo), Monday to Saturday, 6 AM to 6 PM', 'Tulong: 0917 000 0000 (demo), Lunes hanggang Sabado, 6 AM hanggang 6 PM')}</span>
       </footer>
-      <DemoPanel />
       <Toast />
     </>
   );
@@ -129,113 +116,5 @@ function NeedAccount() {
       <p className="lead">{t('This page is part of your application. Create an account or sign in first.', 'Bahagi ng iyong aplikasyon ang pahinang ito. Gumawa muna ng account o mag-sign in.')}</p>
       <div className="actions"><a className="btn btn-primary" href="#/register">{t('Create account', 'Gumawa ng account')}</a><a className="btn btn-ghost" href="#/">{t('Back to home', 'Bumalik sa home')}</a></div>
     </div>
-  );
-}
-
-function useElapsed(since) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { if (!since) return; const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, [since]);
-  if (!since) return '';
-  const s = Math.max(0, Math.round((now - since) / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-function DemoPanel() {
-  const { state, update, reset, notify } = useStore();
-  const tests = useTests();
-  const [open, setOpen] = useState(false);
-  const [who, setWho] = useState('P1');
-  const [task, setTask] = useState('T1');
-  const active = tests.active;
-  const elapsed = useElapsed(active?.start);
-  const mode = state.demo.aiMode;
-  const setMode = (aiMode) => update((s) => ({ demo: { ...s.demo, aiMode } }));
-  const modes = [['normal', 'Normal'], ['low', 'Low confidence'], ['slow', 'Slow response'], ['fail', 'AI fails']];
-
-  const quickStart = () => {
-    update({
-      account: { ...TEST_ACCOUNT, email: 'juan.sample@example.com' },
-      profile: { ...SAMPLE_PROFILE }, applyStep: 4, applyMax: 4, editReturn: false, aiKept: [], checkNonce: Date.now(), submitted: false, appointment: null, payment: null, savedAt: Date.now(), session: Date.now(),
-    });
-    notify('Sample applicant loaded (contains 5 deliberate mistakes)');
-    go('/apply');
-  };
-
-  // Put the prototype in the right starting state for each test task, then start the clock.
-  const begin = () => {
-    const clean = { demo: { aiMode: 'normal', showTags: false } };
-    if (task === 'T1') { reset(clean); go('/'); }
-    if (task === 'T2') {
-      reset({ ...clean, account: TEST_ACCOUNT, profile: { ...SAMPLE_PROFILE }, applyStep: 4, applyMax: 4, savedAt: Date.now(), checkNonce: Date.now() });
-      go('/apply');
-    }
-    if (task === 'T3') {
-      reset({ ...clean, account: TEST_ACCOUNT, profile: { ...PERSONA }, applyStep: 4, applyMax: 4, submitted: true, savedAt: Date.now() });
-      go('/appointment');
-    }
-    setOpen(false);
-    setTimeout(() => startTask(who, task), 60); // after the reset has rendered
-  };
-  const stop = (outcome) => { finishTask(outcome, state); notify(outcome === 'gave-up' ? 'Recorded: participant gave up' : 'Recorded'); };
-
-  return (
-    <>
-      <button className="demo-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-        {open ? <><I.X /> Close</> : active ? <><span className="rec" aria-hidden="true" /> {active.task} · {elapsed}</> : <><I.Sliders /> Demo controls</>}
-      </button>
-      {open && (
-        <div className="demo-panel" role="dialog" aria-label="Demo controls">
-          <h3>Presenter controls</h3>
-          <p className="mb0" style={{ color: '#9ca3af' }}>For the class demo and usability tests. Not part of the real product.</p>
-
-          <div className="grp">
-            <b>Usability test</b>
-            {active ? (
-              <>
-                <p className="mb0" style={{ marginTop: '.35rem' }}>Recording <b style={{ color: '#fff' }}>{active.participant} · {active.task}</b> for {elapsed}. Errors so far: {active.errors}. Stops by itself when the task is done.</p>
-                <div className="seg">
-                  <button onClick={() => stop('success')}>Mark as done</button>
-                  <button onClick={() => stop('gave-up')}>Gave up</button>
-                </div>
-                <button className="wide" onClick={() => { cancelTask(); notify('Recording discarded'); }}>Discard this attempt</button>
-              </>
-            ) : (
-              <>
-                <div className="seg">
-                  <label className="mini">Participant
-                    <select value={who} onChange={(e) => setWho(e.target.value)}>{PARTICIPANTS.map((p) => <option key={p}>{p}</option>)}</select>
-                  </label>
-                  <label className="mini">Task
-                    <select value={task} onChange={(e) => setTask(e.target.value)}>{TASKS.map((x) => <option key={x.id} value={x.id}>{x.id}</option>)}</select>
-                  </label>
-                </div>
-                <p className="mb0" style={{ marginTop: '.35rem', fontSize: '.8125rem' }}>{TASKS.find((x) => x.id === task).title}.</p>
-                <button className="wide start" onClick={begin}>Set up and start {task} for {who}</button>
-              </>
-            )}
-            <div className="seg">
-              <button onClick={() => { setOpen(false); go('/survey'); }}>Questionnaire</button>
-              <button onClick={() => { setOpen(false); go('/results'); }}>Results ({tests.sessions.length})</button>
-            </div>
-          </div>
-
-          <div className="grp">
-            <b>AI behaviour</b>
-            <div className="seg">
-              {modes.map(([k, l]) => <button key={k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}
-            </div>
-          </div>
-          <div className="grp">
-            <label><input type="checkbox" checked={state.demo.showTags} onChange={(e) => update((s) => ({ demo: { ...s.demo, showTags: e.target.checked } }))} /> Show heuristic tags (F# · H#)</label>
-          </div>
-          <div className="grp">
-            <b>Jump to</b>
-            <button className="wide" onClick={quickStart}>Review step with sample data (AI check)</button>
-            <button className="wide" onClick={() => { if (!state.account?.verified) quickStart(); else go('/appointment'); }}>Appointment step (AI branch suggestion)</button>
-            <button className="wide" onClick={() => { reset(); go('/'); notify('Prototype reset'); }}>Reset prototype</button>
-          </div>
-        </div>
-      )}
-    </>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useStore, go } from '../store.jsx';
 import { useTests, saveSurvey, PARTICIPANTS, SUS, AI_ITEMS } from '../usability.js';
 import * as I from '../icons.jsx';
+import { BackLink, goBack } from '../ui.jsx';
 
 const AGREE = ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'];
 
@@ -46,6 +47,7 @@ export default function Survey() {
 
   return (
     <div className="narrow">
+      <BackLink onClick={() => goBack('/')} />
       <div className="page-head">
         <span className="eyebrow">Usability test · facilitator tool</span>
         <h1>After-test questionnaire</h1>

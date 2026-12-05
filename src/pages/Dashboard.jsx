@@ -1,7 +1,7 @@
 import { useStore, useT, go } from '../store.jsx';
 import { BRANCHES, CHANNELS, fmtDate } from '../data.js';
 import { stepNames } from './Apply.jsx';
-import { Fix } from '../ui.jsx';
+import { BackLink, Fix } from '../ui.jsx';
 import * as I from '../icons.jsx';
 
 export default function Dashboard() {
@@ -35,6 +35,7 @@ export default function Dashboard() {
   const nextStep = items.find((x) => x.s === 'now');
   return (
     <div className="narrow">
+      <BackLink href="#/" label={t('Back to home', 'Bumalik sa home')} />
       <div className="page-head">
         <span className="eyebrow">{t('Signed in as', 'Naka-sign in bilang')} {state.account?.email}</span>
         <h1>{t('Your application', 'Ang iyong aplikasyon')}</h1>

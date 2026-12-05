@@ -3,7 +3,7 @@ import { useStore, useT, useBusy, go } from '../store.jsx';
 import { journeySteps } from './Reference.jsx';
 import { BRANCHES, slotsFor, fmtDate } from '../data.js';
 import { suggestBranches, branchDistances } from '../ai.js';
-import { AIBadge, Busy, Confidence, Fix, Stepper } from '../ui.jsx';
+import { AIBadge, BackLink, Busy, Confidence, Fix, Stepper } from '../ui.jsx';
 import * as I from '../icons.jsx';
 
 
@@ -56,9 +56,14 @@ export default function Appointment() {
     go('/payment');
   });
 
+  // Before paying, Back returns to the review step; when rescheduling a paid booking, to the dashboard.
+  const back = state.payment
+    ? <BackLink href="#/dashboard" label={t('Back to my application', 'Bumalik sa aking aplikasyon')} />
+    : <BackLink onClick={() => { update({ applyStep: 4, editReturn: false }); go('/apply'); }} label={t('Back to review', 'Bumalik sa pagsusuri')} />;
   return (
     <div className="split">
       <div>
+        {back}
         <div className="page-head">
           <span className="eyebrow">{t('Step 2 of 4', 'Hakbang 2 sa 4')}</span>
           <h1>{t('Book a branch visit', 'Pumili ng branch at oras')}</h1>

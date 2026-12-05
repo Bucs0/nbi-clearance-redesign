@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStore, useT, useBusy, go, query } from '../store.jsx';
-import { Field, Input, Stepper, Fix, Busy } from '../ui.jsx';
+import { Field, Input, Stepper, Fix, Busy, BackLink } from '../ui.jsx';
 import { track } from '../usability.js';
 import * as I from '../icons.jsx';
 
@@ -14,6 +14,7 @@ export default function Register() {
   const [mode, setMode] = useState(q.get('mode') === 'signin' ? 'signin' : 'create');
   return (
     <div className="narrow">
+      <BackLink href="#/" label={t('Back to home', 'Bumalik sa home')} />
       <div className="actions" role="tablist" style={{ marginBottom: '1rem' }}>
         <button role="tab" aria-selected={mode === 'create'} className={`btn ${mode === 'create' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setMode('create')}>{t('Create account', 'Gumawa ng account')}</button>
         <button role="tab" aria-selected={mode === 'signin'} className={`btn ${mode === 'signin' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setMode('signin')}>{t('Sign in', 'Mag-sign in')}</button>

@@ -1,6 +1,23 @@
 import { useStore, useT } from './store.jsx';
 import * as I from './icons.jsx';
 
+// Back button shown above each page title, so every screen has a visible way back.
+export function BackLink({ href, onClick, label }) {
+  const t = useT();
+  const inner = <><I.ArrowLeft /> {label || t('Back', 'Bumalik')}</>;
+  return href
+    ? <a className="btn btn-secondary btn-sm back-btn" href={href}>{inner}</a>
+    : <button type="button" className="btn btn-secondary btn-sm back-btn" onClick={onClick}>{inner}</button>;
+}
+
+// Go to the previous page in this tab, or to `fallback` when the page was opened directly from a link.
+let inAppMoves = 0;
+window.addEventListener('hashchange', () => { inAppMoves++; });
+export function goBack(fallback) {
+  if (inAppMoves > 0) window.history.back();
+  else window.location.hash = fallback;
+}
+
 export function Fix({ f, h }) {
   const { state } = useStore();
   if (!state.demo.showTags) return null;

@@ -1,5 +1,6 @@
 import { useTests, TASKS, AI_ITEMS, susGrade, toCSV, clearResults, deleteSession } from '../usability.js';
 import { useStore } from '../store.jsx';
+import { BackLink, goBack } from '../ui.jsx';
 import { BRANCHES, fmtDate } from '../data.js';
 
 const mmss = (s) => (s == null ? '-' : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`);
@@ -33,6 +34,7 @@ export default function Results() {
 
   return (
     <>
+      <BackLink onClick={() => goBack('/')} />
       <div className="page-head">
         <span className="eyebrow">Usability test · facilitator tool</span>
         <h1>Test results</h1>

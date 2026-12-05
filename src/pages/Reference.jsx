@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStore, useT, useBusy } from '../store.jsx';
 import { CHANNELS, CLEARANCE_FEE, BRANCHES, fmtDate } from '../data.js';
-import { Busy, Fix, Stepper, peso } from '../ui.jsx';
+import { BackLink, Busy, Fix, Stepper, peso } from '../ui.jsx';
 import * as I from '../icons.jsx';
 import { deadlineFor } from './Payment.jsx';
 
@@ -36,6 +36,9 @@ export default function Reference() {
   const waiting = t('Waiting for confirmation…', 'Hinihintay ang kumpirmasyon…');
   return (
     <div className="narrow">
+      {pay.paid
+        ? <BackLink href="#/dashboard" label={t('Back to my application', 'Bumalik sa aking aplikasyon')} />
+        : <BackLink href="#/payment" label={t('Back to payment', 'Bumalik sa pagbabayad')} />}
       <div className="page-head">
         <span className="eyebrow">{t(`Step ${pay.paid ? 4 : 3} of 4`, `Hakbang ${pay.paid ? 4 : 3} sa 4`)}</span>
         <h1>{pay.paid ? t('Payment received', 'Natanggap ang bayad') : t('Pay with this reference number', 'Magbayad gamit ang reference number na ito')}</h1>

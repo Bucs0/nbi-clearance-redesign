@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore, useT, useBusy, go, makeRef } from '../store.jsx';
 import { CHANNELS, CLEARANCE_FEE, BRANCHES, fmtDate } from '../data.js';
-import { Busy, Fix, Stepper, peso } from '../ui.jsx';
+import { BackLink, Busy, Fix, Stepper, peso } from '../ui.jsx';
 import * as I from '../icons.jsx';
 import { journeySteps } from './Reference.jsx';
 
@@ -32,6 +32,7 @@ export default function Payment() {
   return (
     <div className="split">
       <div>
+        <BackLink href="#/appointment" label={t('Back to appointment', 'Bumalik sa appointment')} />
         <div className="page-head">
           <span className="eyebrow">{t('Step 3 of 4', 'Hakbang 3 sa 4')}</span>
           <h1>{t('Choose how to pay', 'Pumili kung paano magbabayad')}</h1>

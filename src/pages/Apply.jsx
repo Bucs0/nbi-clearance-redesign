@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore, useT, useBusy, go, query } from '../store.jsx';
-import { Field, Input, Select, Stepper, Fix, Busy } from '../ui.jsx';
+import { Field, Input, Select, Stepper, Fix, Busy, BackLink } from '../ui.jsx';
 import { CITIES, PURPOSES, ID_TYPES, localISO } from '../data.js';
 import { track } from '../usability.js';
 import AiCheck from './AiCheck.jsx';
@@ -141,6 +141,7 @@ export default function Apply() {
   return (
     <div className="split">
       <div>
+        <BackLink href="#/dashboard" label={t('Back to my application', 'Bumalik sa aking aplikasyon')} />
         <div className="page-head">
           <span className="eyebrow">{t(`Step ${step + 1} of ${STEPS.length}`, `Hakbang ${step + 1} sa ${STEPS.length}`)}: {STEPS[step]}</span>
           <div className="actions between" style={{ alignItems: 'baseline' }}>
