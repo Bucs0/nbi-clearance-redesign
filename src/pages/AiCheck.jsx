@@ -142,6 +142,9 @@ function FlagCard({ f, r, onFix, onKeep, onEdit, onUndo }) {
   const fil = state.lang === 'fil';
   const title = fil ? f.titleFil : f.title;
   const low = f.confidence < 0.6;
+  // Usability test round 1: flags with no automatic fix were dismissed instead of edited,
+  // so dismissing one now asks the user to check their ID first.
+  const [confirmKeep, setConfirmKeep] = useState(false);
   if (r) {
     return (
       <div className="flag resolved">
@@ -164,11 +167,21 @@ function FlagCard({ f, r, onFix, onKeep, onEdit, onUndo }) {
         : <div className="diff"><span className="muted">{t('You typed:', 'Na-type mo:')}</span> <b>{f.from}</b></div>}
       <p className="why"><b>{t('Why:', 'Bakit:')}</b> {fil ? f.whyFil : f.why}</p>
       {low && <p className="small" style={{ color: 'var(--warning)', display: 'flex', gap: '.4rem', fontWeight: 600 }}><I.Alert /> {t('Uncertain: this may be correct as typed. Change it only if it doesn\'t match your ID.', 'Hindi sigurado: baka tama ito. Baguhin lang kung hindi tugma sa iyong ID.')}</p>}
-      <div className="actions">
-        {f.patch && <button className="btn btn-ai btn-sm" onClick={() => onFix(f)}>{t('Apply fix', 'Itama')}</button>}
-        <button className="btn btn-secondary btn-sm" onClick={() => onEdit(f)}>{t('Edit myself', 'Ako ang magbabago')}</button>
-        <button className="btn btn-ghost btn-sm" onClick={() => onKeep(f)}>{t('It\'s correct', 'Tama ito')}</button>
-      </div>
+      {confirmKeep ? (
+        <div className="confirm-keep" role="group" aria-label={t('Confirm with your ID', 'Kumpirmahin sa iyong ID')}>
+          <p className="small"><b>{t('Check your ID first.', 'Tingnan muna ang iyong ID.')}</b> {t(`Does it show "${f.from}" exactly?`, `Eksakto bang "${f.from}" ang nakalagay rito?`)}</p>
+          <div className="actions">
+            <button className="btn btn-ai btn-sm" onClick={() => { setConfirmKeep(false); onEdit(f); }}>{t('No, let me edit it', 'Hindi, babaguhin ko')}</button>
+            <button className="btn btn-secondary btn-sm" onClick={() => { setConfirmKeep(false); onKeep(f); }}>{t('Yes, it matches my ID', 'Oo, tugma sa ID ko')}</button>
+          </div>
+        </div>
+      ) : (
+        <div className="actions">
+          {f.patch && <button className="btn btn-ai btn-sm" onClick={() => onFix(f)}>{t('Apply fix', 'Itama')}</button>}
+          <button className={`btn btn-sm ${f.patch ? 'btn-secondary' : 'btn-ai'}`} onClick={() => onEdit(f)}>{t('Edit myself', 'Ako ang magbabago')}</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => (f.patch ? onKeep(f) : setConfirmKeep(true))}>{t('It\'s correct', 'Tama ito')}</button>
+        </div>
+      )}
     </article>
   );
 }

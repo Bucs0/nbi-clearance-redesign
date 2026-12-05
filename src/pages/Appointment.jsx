@@ -40,6 +40,10 @@ export default function Appointment() {
   }, [p, q, sort]);
 
   const branch = BRANCHES.find((b) => b.id === sel.branchId);
+  // Usability test round 1: participants booked farther or later slots without noticing a nearer, earlier one.
+  const best = ai.status === 'done' && ai.picks?.[0];
+  const selKm = branch ? branchDistances(p).find((b) => b.id === branch.id)?.km : null;
+  const betterSlot = best && sel.date && (best.slot.date < sel.date || (best.id !== sel.branchId && selKm != null && best.km + 0.5 < selKm));
   const slots = sel.branchId ? slotsFor(sel.branchId) : [];
 
   const pickBranch = (id) => { setSel({ branchId: id, date: null, period: null }); setTimeout(() => slotsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
@@ -157,6 +161,18 @@ export default function Appointment() {
           {branch ? <p className="mb0"><b>{branch.name}</b><br /><span className="small muted">{branch.address}</span></p> : <p className="muted small mb0">{t('No branch selected', 'Wala pang napiling branch')}</p>}
           {sel.date && <p className="mt mb0"><b>{fmtDate(sel.date, { weekday: 'long', month: 'long', day: 'numeric' }, state.lang)}</b><br /><span className="small muted">{PERIOD[sel.period]}</span></p>}
           {sel.viaAI && <p className="small mt mb0"><span className="ai-tag">AI</span> {t('Chosen from a suggestion', 'Pinili mula sa mungkahi')}</p>}
+          {betterSlot && (
+            <div className="alert alert-info mt mb0 small">
+              <I.Info />
+              <span>
+                <strong>{t('A nearer or earlier slot is open', 'May mas malapit o mas maagang slot')} <span className="ai-tag">AI</span></strong>
+                {best.name}: {fmtDate(best.slot.date, { weekday: 'short', month: 'short', day: 'numeric' }, state.lang)}, {best.slot.period === 'am' ? t('morning', 'umaga') : t('afternoon', 'hapon')} · {best.km.toFixed(1)} km
+                {selKm != null && <> ({t('your choice', 'napili mo')}: {selKm.toFixed(1)} km)</>}
+                <br />
+                <button className="btn btn-secondary btn-sm" style={{ marginTop: '.5rem' }} onClick={() => acceptAi(best)}>{t('Switch to this slot', 'Lumipat sa slot na ito')}</button>
+              </span>
+            </div>
+          )}
           <hr className="rule" style={{ margin: '1rem 0' }} />
           <p className="small" style={{ color: 'var(--text-2)' }}>{t('Can\'t make it? You can reschedule once for free from your dashboard.', 'Hindi makakarating? Puwede mong ilipat nang isang beses nang libre mula sa iyong dashboard.')} <Fix f="F6" h="H3" /></p>
           <button className="btn btn-primary btn-block" disabled={!sel.date} onClick={confirm} aria-busy={busy || undefined}><Busy on={busy} label={t('Holding your slot…', 'Inirereserba ang slot…')}>{t('Continue to payment', 'Magpatuloy sa pagbabayad')}</Busy></button>
