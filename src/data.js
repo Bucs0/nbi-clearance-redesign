@@ -45,14 +45,14 @@ export const ID_TYPES = [
 ];
 
 export const CHANNELS = [
-  { id: 'gcash', name: 'GCash', kind: 'E-wallet', fee: 25, status: 'ok', how: 'Opens GCash. Pay right away: confirmed in about 1 minute.', instant: true },
-  { id: 'maya', name: 'Maya', kind: 'E-wallet', fee: 25, status: 'ok', how: 'Opens Maya. Pay right away: confirmed in about 1 minute.', instant: true },
-  { id: 'card', name: 'Credit / debit card', kind: 'Card', fee: 30, status: 'ok', how: 'Pay by Visa or Mastercard on a secure page.', instant: true },
-  { id: 'online-bank', name: 'Online banking', kind: 'Bank', fee: 25, status: 'maintenance', how: 'Pay from your bank app using the reference number.', back: 'Back 6:00 PM today' },
-  { id: '711', name: '7-Eleven', kind: 'Over the counter', fee: 25, status: 'ok', how: 'Show the reference number at any 7-Eleven cashier.' },
-  { id: 'bayad', name: 'Bayad Center', kind: 'Over the counter', fee: 25, status: 'ok', how: 'Pay at any Bayad Center outlet or the Bayad app.' },
-  { id: 'ecpay', name: 'ECPay partner outlets', kind: 'Over the counter', fee: 25, status: 'maintenance', how: 'Pay at ECPay partner stores.', back: 'Back tomorrow' },
-  { id: 'otc-bank', name: 'Bank over the counter', kind: 'Over the counter', fee: 25, status: 'ok', how: 'Pay cash at BDO, BPI, Landbank, Metrobank and other partner banks.' },
+  { id: 'gcash', name: 'GCash', kind: 'E-wallet', kindFil: 'E-wallet', fee: 25, status: 'ok', how: 'Opens GCash. Pay right away: confirmed in about 1 minute.', howFil: 'Bubuksan ang GCash. Magbayad agad: makukumpirma sa loob ng mga 1 minuto.', instant: true },
+  { id: 'maya', name: 'Maya', kind: 'E-wallet', kindFil: 'E-wallet', fee: 25, status: 'ok', how: 'Opens Maya. Pay right away: confirmed in about 1 minute.', howFil: 'Bubuksan ang Maya. Magbayad agad: makukumpirma sa loob ng mga 1 minuto.', instant: true },
+  { id: 'card', name: 'Credit / debit card', kind: 'Card', kindFil: 'Card', fee: 30, status: 'ok', how: 'Pay by Visa or Mastercard on a secure page.', howFil: 'Magbayad gamit ang Visa o Mastercard sa ligtas na pahina.', instant: true },
+  { id: 'online-bank', name: 'Online banking', kind: 'Bank', kindFil: 'Bangko', fee: 25, status: 'maintenance', how: 'Pay from your bank app using the reference number.', howFil: 'Magbayad sa iyong bank app gamit ang reference number.', back: 'Back 6:00 PM today', backFil: 'Babalik mamayang 6:00 PM' },
+  { id: '711', name: '7-Eleven', kind: 'Over the counter', kindFil: 'Sa counter', fee: 25, status: 'ok', how: 'Show the reference number at any 7-Eleven cashier.', howFil: 'Ipakita ang reference number sa kahit anong cashier ng 7-Eleven.' },
+  { id: 'bayad', name: 'Bayad Center', kind: 'Over the counter', kindFil: 'Sa counter', fee: 25, status: 'ok', how: 'Pay at any Bayad Center outlet or the Bayad app.', howFil: 'Magbayad sa kahit anong Bayad Center o sa Bayad app.' },
+  { id: 'ecpay', name: 'ECPay partner outlets', kind: 'Over the counter', kindFil: 'Sa counter', fee: 25, status: 'maintenance', how: 'Pay at ECPay partner stores.', howFil: 'Magbayad sa mga partner store ng ECPay.', back: 'Back tomorrow', backFil: 'Babalik bukas' },
+  { id: 'otc-bank', name: 'Bank over the counter', kind: 'Over the counter', kindFil: 'Sa counter', fee: 25, status: 'ok', how: 'Pay cash at BDO, BPI, Landbank, Metrobank and other partner banks.', howFil: 'Magbayad ng cash sa BDO, BPI, Landbank, Metrobank at iba pang partner na bangko.' },
 ];
 
 export const CLEARANCE_FEE = 130;
@@ -78,8 +78,8 @@ export function slotsFor(branchId, days = 10) {
   return out;
 }
 
-export function fmtDate(iso, opts = { weekday: 'short', month: 'short', day: 'numeric' }) {
-  return new Date(iso + 'T00:00:00').toLocaleDateString('en-PH', opts);
+export function fmtDate(iso, opts = { weekday: 'short', month: 'short', day: 'numeric' }, lang = 'en') {
+  return new Date(iso + 'T00:00:00').toLocaleDateString(lang === 'fil' ? 'fil-PH' : 'en-PH', opts);
 }
 
 export const SAMPLE_PROFILE = {

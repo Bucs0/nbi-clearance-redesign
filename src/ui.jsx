@@ -1,4 +1,4 @@
-import { useStore } from './store.jsx';
+import { useStore, useT } from './store.jsx';
 import * as I from './icons.jsx';
 
 export function Fix({ f, h }) {
@@ -8,11 +8,12 @@ export function Fix({ f, h }) {
 }
 
 export function Field({ label, required, optional, hint, error, children, id, tag }) {
+  const t = useT();
   return (
     <div className="field">
       <label htmlFor={id}>
         {label}{required && <span className="req" aria-hidden="true">*</span>}
-        {optional && <span className="opt"> (optional)</span>}
+        {optional && <span className="opt"> {t('(optional)', '(opsyonal)')}</span>}
         {tag}
       </label>
       {children}
@@ -37,14 +38,18 @@ export function Select({ id, value, onChange, options, placeholder = 'Select…'
   return (
     <select id={id} className="input" value={value ?? ''} onChange={(e) => onChange(e.target.value)} aria-invalid={error ? 'true' : undefined} {...rest}>
       <option value="" disabled>{placeholder}</option>
-      {options.map((o) => <option key={o} value={o}>{o}</option>)}
+      {options.map((o) => {
+        const [v, l] = Array.isArray(o) ? o : [o, o];
+        return <option key={v} value={v}>{l}</option>;
+      })}
     </select>
   );
 }
 
 export function Stepper({ steps, current, onJump, maxReached = current }) {
+  const t = useT();
   return (
-    <ol className="stepper" aria-label="Progress">
+    <ol className="stepper" aria-label={t('Progress', 'Progreso')}>
       {steps.map((s, i) => (
         <li key={s} className={i < current ? 'done' : i === current ? 'current' : ''}>
           <button type="button" disabled={i > maxReached || !onJump} onClick={() => onJump?.(i)} aria-current={i === current ? 'step' : undefined}>
@@ -60,13 +65,14 @@ export function Stepper({ steps, current, onJump, maxReached = current }) {
 export const AIBadge = I.AiTag;
 
 export function Confidence({ value }) {
+  const t = useT();
   const pct = Math.round(value * 100);
   const low = value < 0.6;
-  const word = value >= 0.85 ? 'High' : value >= 0.6 ? 'Medium' : 'Low';
+  const word = value >= 0.85 ? t('High', 'Mataas') : value >= 0.6 ? t('Medium', 'Katamtaman') : t('Low', 'Mababa');
   return (
     <span className="conf" title={`Model confidence: ${pct}%`}>
       <span className={`conf-bar${low ? ' low' : ''}`} aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
-      {word} confidence ({pct}%)
+      {t(`${word} confidence`, `${word} na kumpiyansa`)} ({pct}%)
     </span>
   );
 }
@@ -83,3 +89,8 @@ export function Toast() {
 }
 
 export const peso = (n) => `₱${n.toFixed(2)}`;
+
+// Button content that swaps to a spinner and a "working" label while busy.
+export function Busy({ on, label, children }) {
+  return on ? <><span className="spinner spinner-btn" aria-hidden="true" />{label}</> : children;
+}
