@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { runPrecheck, FIELD_LABELS, FIELD_STEP } from '../ai.js';
 import { AIBadge, Confidence, Fix } from '../ui.jsx';
+import * as I from '../icons.jsx';
 
 // AI Pre-Submission Check: runs before the user certifies their details (fixes F1: mistakes used to be permanent).
 export default function AiCheck({ onOpenFlags }) {
@@ -54,27 +55,22 @@ export default function AiCheck({ onOpenFlags }) {
   if (status === 'off') {
     return (
       <div className="alert alert-info">
-        <span aria-hidden="true">✦</span>
-        <span><strong>AI check turned off</strong>Review your details manually below. <button className="btn btn-ghost btn-sm" onClick={start}>Turn back on</button></span>
+        <I.Info />
+        <span><strong>Automatic check is off</strong>Compare your details with your ID below. <button className="linkbtn" onClick={start}>Turn the check back on</button></span>
       </div>
     );
   }
 
-  const lowConf = status === 'done' && open.some((f) => f.confidence < 0.6);
-
   return (
-    <section className="ai-panel" aria-live="polite" aria-busy={status === 'loading'}>
+    <section className="ai-panel" aria-live="polite" aria-busy={status === 'loading'} aria-labelledby="ai-check-h">
       <div className="ai-head">
-        <div style={{ display: 'flex', gap: '.7rem' }}>
-          <span className="ai-icon" aria-hidden="true">✦</span>
-          <div>
-            <h2 className="mb0" style={{ fontSize: '1.12rem' }}>Pre-submission check <AIBadge>AI-assisted</AIBadge> <Fix f="F1" h="H5" /></h2>
-            <span className="small muted">Looks for common mistakes that can delay your clearance, before you submit.</span>
-          </div>
+        <div>
+          <h2 id="ai-check-h">Check before you submit <AIBadge /> <Fix f="F1" h="H5" /></h2>
+          <p className="small muted mb0">Looks for common mistakes that can delay your clearance.</p>
         </div>
         {status !== 'loading' && (
           <div className="actions">
-            <button className="btn btn-ai-outline btn-sm" onClick={start}>↻ Check again</button>
+            <button className="btn btn-ai-outline btn-sm" onClick={start}><I.Refresh /> Check again</button>
             <button className="btn btn-ghost btn-sm" onClick={() => { run.current++; setStatus('off'); }}>Turn off</button>
           </div>
         )}
@@ -84,14 +80,14 @@ export default function AiCheck({ onOpenFlags }) {
         <div className="mt">
           <div style={{ display: 'flex', gap: '.6rem', alignItems: 'center' }}>
             <span className="spinner" aria-hidden="true" />
-            <b>Checking your 26 answers…</b>
-            <span className="small muted">usually takes 2 seconds</span>
+            <b>Checking 26 answers</b>
+            <span className="small muted">Usually takes about 2 seconds</span>
           </div>
           <div className="skeleton" style={{ width: '90%' }} /><div className="skeleton" style={{ width: '70%' }} /><div className="skeleton" style={{ width: '80%' }} />
           {slow && (
-            <div className="alert alert-warn small mt mb0">
-              <span aria-hidden="true">⏳</span>
-              <span><strong>This is taking longer than usual.</strong>You don't have to wait. <button className="btn btn-secondary btn-sm" style={{ marginTop: '.4rem' }} onClick={() => { run.current++; setStatus('off'); }}>Skip and review manually</button></span>
+            <div className="alert alert-warn mt mb0">
+              <I.Clock />
+              <span><strong>This is taking longer than usual</strong>You don't have to wait for it.<br /><button className="btn btn-secondary btn-sm" style={{ marginTop: '.5rem' }} onClick={() => { run.current++; setStatus('off'); }}>Skip and check manually</button></span>
             </div>
           )}
         </div>
@@ -99,15 +95,15 @@ export default function AiCheck({ onOpenFlags }) {
 
       {status === 'error' && (
         <div className="alert alert-err mt mb0" role="alert">
-          <span aria-hidden="true">⚠</span>
+          <I.Alert />
           <span>
-            <strong>The AI check isn't available right now</strong>
-            {errMsg} Your application is <b>not affected</b>, and you can still submit. Please check these common mistakes yourself:
-            <ul style={{ margin: '.4rem 0', paddingLeft: '1.1rem' }}>
-              <li>Suffix (Jr., III) is in the <b>Suffix</b> field, not in First name</li>
-              <li>Middle name is spelled in full, not an initial</li>
-              <li>Height is in <b>centimeters</b> (e.g. 165), not feet</li>
-              <li>Mother's name is her <b>maiden</b> name</li>
+            <strong>The automatic check isn't available right now</strong>
+            {errMsg} This doesn't affect your application, and you can still submit. Check these common mistakes yourself:
+            <ul style={{ margin: '.5rem 0', paddingLeft: '1.1rem' }}>
+              <li>Suffix (Jr., III) is in the Suffix field, not in First name</li>
+              <li>Middle name is written in full, not an initial</li>
+              <li>Height is in centimeters (for example 165), not feet</li>
+              <li>Mother's name is her maiden name</li>
             </ul>
             <button className="btn btn-secondary btn-sm" onClick={start}>Try again</button>
           </span>
@@ -117,21 +113,18 @@ export default function AiCheck({ onOpenFlags }) {
       {status === 'done' && (
         <>
           {visible.length === 0 ? (
-            <div className="alert alert-ok mt mb0"><span aria-hidden="true">✓</span><span><strong>No likely mistakes found</strong>The check can miss things, so still compare your details with your ID below.</span></div>
+            <div className="alert alert-ok mt mb0"><I.Check /><span><strong>No likely mistakes found</strong>The check can miss things, so still compare your details with your ID.</span></div>
           ) : (
-            <p className="mt mb0"><b>{open.length === 0 ? 'All suggestions reviewed ✓' : `${open.length} thing${open.length > 1 ? 's' : ''} to double-check`}</b> <span className="small muted">· {visible.length - open.length} of {visible.length} reviewed</span></p>
-          )}
-          {lowConf && (
-            <div className="alert alert-warn small mt mb0">
-              <span aria-hidden="true">⚠</span>
-              <span><strong>Some suggestions are low-confidence</strong>The AI isn't sure about these. They may be correct as typed. Only change them if they don't match your ID.</span>
-            </div>
+            <p className="mt mb0">
+              <b>{open.length === 0 ? 'All suggestions reviewed' : `${open.length} ${open.length > 1 ? 'items' : 'item'} to double-check`}</b>
+              <span className="small muted"> ({visible.length - open.length} of {visible.length} reviewed)</span>
+            </p>
           )}
           {visible.map((f) => <FlagCard key={f.id} f={f} r={resolved[f.id]} onFix={applyFix} onKeep={keep} onEdit={edit} onUndo={undo} />)}
         </>
       )}
 
-      <p className="ai-disclose">✦ Suggestions are generated automatically and can be wrong. You decide what to change; nothing is changed without your click.</p>
+      <p className="ai-disclose">Items tagged AI are generated automatically and can be wrong. Nothing changes unless you choose it.</p>
     </section>
   );
 }
@@ -141,8 +134,8 @@ function FlagCard({ f, r, onFix, onKeep, onEdit, onUndo }) {
   if (r) {
     return (
       <div className="flag resolved">
-        <div className="flag-top">
-          <span><b>✓ {r.how === 'fixed' ? 'Fixed' : 'Kept as typed'}:</b> {f.title}</span>
+        <div className="flag-top" style={{ alignItems: 'center' }}>
+          <span className="status ok"><I.Check /><span style={{ color: 'var(--text)' }}><b>{r.how === 'fixed' ? 'Fixed' : 'Kept as typed'}:</b> {f.title}</span></span>
           <button className="btn btn-ghost btn-sm" onClick={() => onUndo(f, r.prev)}>Undo</button>
         </div>
       </div>
@@ -154,15 +147,16 @@ function FlagCard({ f, r, onFix, onKeep, onEdit, onUndo }) {
         <b>{f.title}</b>
         <Confidence value={f.confidence} />
       </div>
-      <div className="small muted">Field: {FIELD_LABELS[f.field] || f.field}</div>
+      <div className="small muted">{FIELD_LABELS[f.field] || f.field}</div>
       {f.to
-        ? <div className="diff"><span className="from">{f.from}</span><span aria-hidden="true">→</span><span className="to">{f.to}</span></div>
-        : <div className="diff"><span className="badge badge-muted">You typed: {f.from}</span></div>}
-      <div className="why"><b>Why flagged:</b> {f.why}</div>
+        ? <div className="diff"><span className="from">{f.from}</span><I.ArrowRight className="icon arrow" /><span className="to">{f.to}</span></div>
+        : <div className="diff"><span className="muted">You typed:</span> <b>{f.from}</b></div>}
+      <p className="why"><b>Why:</b> {f.why}</p>
+      {low && <p className="small" style={{ color: 'var(--warning)', display: 'flex', gap: '.4rem', fontWeight: 600 }}><I.Alert /> Uncertain: this may be correct as typed. Change it only if it doesn't match your ID.</p>}
       <div className="actions">
         {f.patch && <button className="btn btn-ai btn-sm" onClick={() => onFix(f)}>Apply fix</button>}
-        <button className={`btn btn-sm ${f.patch ? 'btn-secondary' : 'btn-ai-outline'}`} onClick={() => onEdit(f)}>Edit myself</button>
-        <button className="btn btn-ghost btn-sm" onClick={() => onKeep(f)}>It's correct, keep it</button>
+        <button className="btn btn-secondary btn-sm" onClick={() => onEdit(f)}>Edit myself</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => onKeep(f)}>It's correct</button>
       </div>
     </article>
   );

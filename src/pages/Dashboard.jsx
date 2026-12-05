@@ -2,12 +2,12 @@ import { useStore, go } from '../store.jsx';
 import { BRANCHES, CHANNELS, fmtDate } from '../data.js';
 import { STEPS } from './Apply.jsx';
 import { Fix } from '../ui.jsx';
+import * as I from '../icons.jsx';
 
 export default function Dashboard() {
   const { state, update, notify } = useStore();
   const { profile: p, submitted, appointment: appt, payment: pay } = state;
   const branch = appt && BRANCHES.find((b) => b.id === appt.branchId);
-  const name = [p.firstName].filter(Boolean).join(' ') || state.account?.email?.split('@')[0];
   const started = Object.entries(p).some(([k, v]) => k !== 'citizenship' && k !== 'mobile' && v && v !== false);
 
   const items = [
@@ -30,18 +30,22 @@ export default function Dashboard() {
     { t: 'Visit branch & get clearance', s: pay?.paid ? 'now' : 'todo', d: pay?.paid ? 'Bring your reference number and 2 valid IDs. Biometrics take about 15 minutes.' : 'Last step: photo, fingerprints and release.' },
   ];
 
+  const nextStep = items.find((x) => x.s === 'now');
   return (
     <div className="narrow">
-      <h1>Hi{name ? `, ${name}` : ''} 👋</h1>
-      <p className="muted">Here's where your clearance application stands. <Fix f="F17" h="H1" /></p>
+      <div className="page-head">
+        <span className="eyebrow">Signed in as {state.account?.email}</span>
+        <h1>Your application</h1>
+        <p className="lead mb0">{nextStep ? <>Next: <b style={{ color: 'var(--text)' }}>{nextStep.t.toLowerCase()}</b>.</> : 'All steps are complete.'} <Fix f="F17" h="H1" /></p>
+      </div>
       <div className="card">
         <ol className="timeline">
           {items.map((it, i) => (
-            <li key={it.t}>
-              <span className={`num ${it.s === 'done' ? 'done' : it.s === 'now' ? 'now' : ''}`}>{it.s === 'done' ? '✓' : i + 1}</span>
+            <li key={it.t} className={it.s} aria-current={it.s === 'now' ? 'step' : undefined}>
+              <span className={`num ${it.s === 'done' ? 'done' : it.s === 'now' ? 'now' : ''}`}>{it.s === 'done' ? <I.Check /> : i + 1}</span>
               <span>
-                <b>{it.t}</b> {it.s === 'now' && <span className="badge badge-warn">Next step</span>}
-                <br /><span className="small muted">{it.d}</span>
+                <span className="t">{it.t}</span>
+                <span className="d">{it.d}</span>
               </span>
               {it.a ? <button className={`btn btn-sm ${it.s === 'now' ? 'btn-primary' : 'btn-secondary'}`} onClick={it.a[1]}>{it.a[0]}</button> : <span />}
             </li>
@@ -49,7 +53,7 @@ export default function Dashboard() {
         </ol>
       </div>
       <div className="actions between mt">
-        <span className="small muted">Questions? Hotline 0917-000-0000 (demo) · 6 AM–6 PM</span>
+        <span className="small muted">Questions? Call 0917 000 0000 (demo), 6 AM to 6 PM</span>
         <button className="btn btn-ghost btn-sm" onClick={() => { update({ account: null }); notify('Signed out. Your progress is saved'); go('/'); }}>Sign out</button>
       </div>
     </div>

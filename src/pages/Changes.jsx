@@ -26,16 +26,19 @@ const ROWS = [
 export default function Changes() {
   return (
     <>
-      <h1>What changed, and why</h1>
-      <p className="muted">Each change in this prototype maps to a finding from the heuristic audit of the current site (Nielsen's 10 heuristics; severity 1 cosmetic to 4 catastrophic). Tip: turn on <b>Demo controls → Show heuristic tags</b> to see these labels inside the screens.</p>
+      <div className="page-head">
+        <span className="eyebrow">Design rationale</span>
+        <h1>What changed, and why</h1>
+      </div>
+      <p className="lead">Each change in this prototype maps to a finding from the heuristic audit of the current site (Nielsen's 10 heuristics; severity 1 cosmetic to 4 catastrophic). Tip: turn on <b>Demo controls → Show heuristic tags</b> to see these labels inside the screens.</p>
       <div className="table-wrap">
         <table className="table">
-          <thead><tr><th>#</th><th>Sev.</th><th>Heuristic</th><th>Before (current site)</th><th>After (this redesign)</th><th></th></tr></thead>
+          <thead><tr><th>#</th><th>Severity</th><th>Heuristic</th><th>Before (current site)</th><th>After (this redesign)</th><th></th></tr></thead>
           <tbody>
             {ROWS.map(([id, sev, h, before, after, href]) => (
               <tr key={id}>
                 <td><b>{id}</b></td>
-                <td><span className={`badge ${sev >= 4 ? 'badge-err' : sev === 3 ? 'badge-warn' : 'badge-muted'}`}>{sev}</span></td>
+                <td><span className={`sev s${sev}`} aria-label={`Severity ${sev}`}>{sev}</span></td>
                 <td className="small">{h}</td>
                 <td className="small">{before}</td>
                 <td className="small">{after}</td>
@@ -45,12 +48,12 @@ export default function Changes() {
           </tbody>
         </table>
       </div>
-      <div className="card mt">
+      <section className="section">
         <h2>About the AI features</h2>
         <p className="small"><b>Pre-submission check</b> (review step): flags likely mistakes before you certify, such as a suffix inside First name, an initial for middle name, place-name typos, or height typed in feet. Each suggestion shows a confidence level and the reason it was flagged, with <i>Apply fix</i>, <i>Edit myself</i>, <i>Keep it</i> and <i>Undo</i>. If the AI is slow or down, the manual review still works, with a checklist of common mistakes.</p>
         <p className="small"><b>Branch suggestion</b> (appointment step): ranks the nearest branches with the earliest open slots and explains why. You can accept, look at other times, dismiss it, or ignore it and pick any branch.</p>
         <p className="small mb0 muted">In this prototype the "AI" is simulated with pattern rules and fuzzy matching, so the class demo works offline and predictably. A production version would use a trained model behind the same interface and guardrails.</p>
-      </div>
+      </section>
     </>
   );
 }

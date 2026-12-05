@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStore, go, query } from '../store.jsx';
 import { Field, Input, Stepper, Fix } from '../ui.jsx';
+import * as I from '../icons.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MOBILE_RE = /^09\d{9}$/;
@@ -100,7 +101,7 @@ function Create({ renew }) {
                 </label>
               ))}
             </div>
-            {err.hasPrevious && <span className="error-msg" role="alert">⚠ {err.hasPrevious}</span>}
+            {err.hasPrevious && <span className="error-msg" role="alert"><I.Alert />{err.hasPrevious}</span>}
           </fieldset>
 
           <div className="grid-2">
@@ -120,14 +121,14 @@ function Create({ renew }) {
             </Field>
           </div>
           <ul className="small" style={{ listStyle: 'none', padding: 0, margin: '-.4rem 0 1rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }} aria-label="Password rules">
-            {rules.map(([l, ok]) => <li key={l} style={{ color: ok ? 'var(--ok)' : 'var(--muted)' }}>{ok ? '✓' : '○'} {l}</li>)}
+            {rules.map(([l, ok]) => <li key={l} className={`status${ok ? ' ok' : ''}`}>{ok ? <I.Check /> : <I.Circle />} {l}</li>)}
           </ul>
 
           <label className="check" id="r-consent" tabIndex={-1}>
             <input type="checkbox" checked={f.consent} onChange={(e) => set('consent')(e.target.checked)} />
             <span>I agree that my data will be used only to process my clearance, under the Data Privacy Act of 2012. <button type="button" className="btn-ghost" style={{ border: 0, background: 'none', color: 'var(--primary)', textDecoration: 'underline', cursor: 'pointer', padding: 0 }} onClick={() => setShowPrivacy(!showPrivacy)}>{showPrivacy ? 'Hide' : 'Read'} the privacy notice</button> <Fix f="F7" h="H3" /></span>
           </label>
-          {err.consent && <span className="error-msg" role="alert">⚠ {err.consent}</span>}
+          {err.consent && <span className="error-msg" role="alert"><I.Alert />{err.consent}</span>}
           {showPrivacy && (
             <div className="alert alert-info mt small">
               <span>
@@ -171,7 +172,7 @@ function Otp({ mobile, onBack, onDone }) {
     <form onSubmit={submit} noValidate>
       <h1>Verify your mobile number</h1>
       <p>We sent a 6-digit code to <b>{mask(mobile)}</b>. <button type="button" onClick={onBack} style={{ border: 0, background: 'none', color: 'var(--primary)', textDecoration: 'underline', cursor: 'pointer' }}>Wrong number? Change it</button> <Fix f="F21" h="H1" /></p>
-      <div className="alert alert-warn small"><span aria-hidden="true">⚙</span><span><strong>Demo code: 123456</strong>No real SMS is sent in this prototype.</span></div>
+      <div className="alert alert-info"><I.Info /><span><strong>Prototype: use code 123456</strong>No real text message is sent.</span></div>
       <Field label="6-digit code" id="otp" error={err}>
         <Input id="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(v) => { setCode(v.replace(/\D/g, '')); setErr(''); }} error={err} style={{ fontSize: '1.4rem', letterSpacing: '.4em', maxWidth: 240 }} />
       </Field>

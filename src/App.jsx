@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import * as I from './icons.jsx';
 import { useStore, useRoute, go } from './store.jsx';
 import { Toast } from './ui.jsx';
 import { SAMPLE_PROFILE } from './data.js';
@@ -25,19 +26,20 @@ export default function App() {
   return (
     <>
       <div className="concept-bar">
-        <strong>Student redesign concept</strong> · CvSU Bacoor HCI project. Not the official NBI website. Don't enter real personal data; nothing is sent anywhere.
+        Student redesign concept for a CvSU Bacoor HCI project. Not the official NBI website. Use made-up details; nothing you type is sent anywhere.
       </div>
       <header className="topbar">
         <div className="topbar-inner">
           <a href="#/" className="brand">
-            <span className="brand-mark" aria-hidden="true">✓</span>
-            <span>Clearance Online<small>Redesign concept</small></span>
+            <span className="brand-mark" aria-hidden="true"><I.Shield /></span>
+            <span className="brand-name">Clearance Online<small>Redesign concept</small></span>
           </a>
           <nav className="nav" aria-label="Main">
             {state.account?.verified
               ? <a href="#/dashboard" className={path === '/dashboard' ? 'active' : ''}>My application</a>
               : <a href="#/register" className={path === '/register' ? 'active' : ''}>Sign up / Sign in</a>}
             <a href="#/changes" className={path === '/changes' ? 'active' : ''}>What changed</a>
+            <ThemeSwitch />
           </nav>
         </div>
       </header>
@@ -50,11 +52,38 @@ export default function App() {
   );
 }
 
+const THEME_KEY = 'nbi-theme';
+export function applyTheme(choice) {
+  const dark = choice === 'dark' || (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+}
+
+function ThemeSwitch() {
+  const [choice, setChoice] = useState(() => localStorage.getItem(THEME_KEY) || 'system');
+  useEffect(() => {
+    localStorage.setItem(THEME_KEY, choice);
+    applyTheme(choice);
+    if (choice !== 'system') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const on = () => applyTheme('system');
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [choice]);
+  const opts = [['light', 'Light theme', I.Sun], ['dark', 'Dark theme', I.Moon], ['system', 'Match device theme', I.Monitor]];
+  return (
+    <div className="theme-switch" role="group" aria-label="Colour theme">
+      {opts.map(([v, label, Ico]) => (
+        <button key={v} type="button" aria-pressed={choice === v} aria-label={label} title={label} onClick={() => setChoice(v)}><Ico /></button>
+      ))}
+    </div>
+  );
+}
+
 function NeedAccount() {
   return (
     <div className="narrow card">
       <h1>Sign in to continue</h1>
-      <p className="muted">This page is part of your application. Create an account or sign in first. It takes about 2 minutes.</p>
+      <p className="lead">This page is part of your application. Create an account or sign in first.</p>
       <div className="actions"><a className="btn btn-primary" href="#/register">Create account</a><a className="btn btn-ghost" href="#/">Back to home</a></div>
     </div>
   );
@@ -79,7 +108,7 @@ function DemoPanel() {
   return (
     <>
       <button className="demo-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-        {open ? '✕ Close' : '⚙ Demo controls'}
+        {open ? <><I.X /> Close</> : <><I.Sliders /> Demo controls</>}
       </button>
       {open && (
         <div className="demo-panel" role="dialog" aria-label="Demo controls">
@@ -96,9 +125,9 @@ function DemoPanel() {
           </div>
           <div className="grp">
             <b>Jump to</b>
-            <button className="wide" onClick={quickStart}>▶ Review step with sample data (AI check)</button>
-            <button className="wide" onClick={() => { if (!state.account?.verified) quickStart(); else go('/appointment'); }}>▶ Appointment (AI branch suggestion)</button>
-            <button className="wide" onClick={() => { reset(); go('/'); notify('Prototype reset'); }}>↺ Reset everything</button>
+            <button className="wide" onClick={quickStart}>Review step with sample data (AI check)</button>
+            <button className="wide" onClick={() => { if (!state.account?.verified) quickStart(); else go('/appointment'); }}>Appointment step (AI branch suggestion)</button>
+            <button className="wide" onClick={() => { reset(); go('/'); notify('Prototype reset'); }}>Reset prototype</button>
           </div>
         </div>
       )}

@@ -1,9 +1,10 @@
 import { useStore } from './store.jsx';
+import * as I from './icons.jsx';
 
 export function Fix({ f, h }) {
   const { state } = useStore();
   if (!state.demo.showTags) return null;
-  return <span className="htag" title={`Fixes audit finding ${f} (${h})`}>✓ {f} · {h}</span>;
+  return <span className="htag" title={`Fixes audit finding ${f} (${h})`}>{f} · {h}</span>;
 }
 
 export function Field({ label, required, optional, hint, error, children, id, tag }) {
@@ -16,7 +17,7 @@ export function Field({ label, required, optional, hint, error, children, id, ta
       </label>
       {children}
       {hint && !error && <span className="hint" id={`${id}-hint`}>{hint}</span>}
-      {error && <span className="error-msg" id={`${id}-err`} role="alert"><span aria-hidden="true">⚠</span>{error}</span>}
+      {error && <span className="error-msg" id={`${id}-err`} role="alert"><I.Alert />{error}</span>}
     </div>
   );
 }
@@ -48,7 +49,7 @@ export function Stepper({ steps, current, onJump, maxReached = current }) {
         <li key={s} className={i < current ? 'done' : i === current ? 'current' : ''}>
           <button type="button" disabled={i > maxReached || !onJump} onClick={() => onJump?.(i)} aria-current={i === current ? 'step' : undefined}>
             <div className="bar" />
-            <span className="lbl">{i < current ? '✓ ' : `${i + 1}. `}{s}</span>
+            <span className="lbl">{i < current ? <I.Check /> : <span>{i + 1}.</span>}{s}</span>
           </button>
         </li>
       ))}
@@ -56,9 +57,7 @@ export function Stepper({ steps, current, onJump, maxReached = current }) {
   );
 }
 
-export function AIBadge({ children = 'AI suggestion' }) {
-  return <span className="badge badge-ai"><span aria-hidden="true">✦</span> {children}</span>;
-}
+export const AIBadge = I.AiTag;
 
 export function Confidence({ value }) {
   const pct = Math.round(value * 100);
@@ -67,7 +66,7 @@ export function Confidence({ value }) {
   return (
     <span className="conf" title={`Model confidence: ${pct}%`}>
       <span className={`conf-bar${low ? ' low' : ''}`} aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
-      {word} confidence · {pct}%
+      {word} confidence ({pct}%)
     </span>
   );
 }

@@ -3,6 +3,7 @@ import { useStore, go } from '../store.jsx';
 import { Field, Input, Select, Stepper, Fix } from '../ui.jsx';
 import { CITIES, PURPOSES, ID_TYPES, localISO } from '../data.js';
 import AiCheck from './AiCheck.jsx';
+import * as I from '../icons.jsx';
 
 export const STEPS = ['Personal', 'Address', 'Family', 'Other details', 'Review & submit'];
 const today = localISO(new Date());
@@ -91,9 +92,12 @@ export default function Apply() {
   return (
     <div className="split">
       <div>
-        <div className="actions between" style={{ marginBottom: '.5rem' }}>
-          <h1 className="mb0">Clearance application</h1>
-          <SavedIndicator at={state.savedAt} />
+        <div className="page-head">
+          <span className="eyebrow">Step {step + 1} of {STEPS.length}</span>
+          <div className="actions between" style={{ alignItems: 'baseline' }}>
+            <h1 className="mb0">{step === 4 ? 'Review and submit' : 'Your details'}</h1>
+            <SavedIndicator at={state.savedAt} />
+          </div>
         </div>
         <Stepper steps={STEPS} current={step} maxReached={maxReached} onJump={(i) => { setErrors({}); update({ applyStep: i, editReturn: false }); }} />
         {state.demo.showTags && <p className="small"><Fix f="F17" h="H1" /> <Fix f="F15" h="H9" /></p>}
@@ -102,7 +106,7 @@ export default function Apply() {
           <form className="card" onSubmit={next} noValidate ref={formRef}>
             {step === 0 && <>
               <h2>Personal information</h2>
-              <p className="muted small">Type your name exactly as it appears on your ID. Capital letters are not required.</p>
+              <p className="muted">Type your name exactly as it appears on your ID. Capital letters aren't needed.</p>
               <div className="grid-2">
                 {f('firstName', 'First name', { hint: 'Don\'t include Jr., Sr., III here: use Suffix', tag: <Fix f="F10" h="H5" /> })}
                 {f('lastName', 'Last name (surname)', { tag: <Fix f="F8" h="H4" /> })}
@@ -186,21 +190,21 @@ export default function Apply() {
 
             <datalist id="cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
             <div className="actions between mt">
-              {step > 0 ? <button type="button" className="btn btn-ghost" onClick={() => { setErrors({}); setStep(step - 1); }}>← Back</button> : <a className="btn btn-ghost" href="#/dashboard">Save &amp; exit</a>}
-              <button className="btn btn-primary" type="submit">{state.editReturn ? 'Save & back to review →' : 'Save & continue →'}</button>
+              {step > 0 ? <button type="button" className="btn btn-ghost" onClick={() => { setErrors({}); setStep(step - 1); }}><I.ArrowLeft /> Back</button> : <a className="btn btn-ghost" href="#/dashboard">Save &amp; exit</a>}
+              <button className="btn btn-primary" type="submit">{state.editReturn ? 'Save and return to review' : 'Save and continue'} <I.ArrowRight /></button>
             </div>
           </form>
         )}
       </div>
-      <aside className="card sticky">
-        <h3>Before you start</h3>
-        <ul className="small" style={{ paddingLeft: '1.1rem', margin: 0 }}>
-          <li>Keep your valid ID nearby. Your details must match it.</li>
-          <li>Your progress is saved automatically. You can leave and come back.</li>
-          <li>You can still edit your details after submitting, until you pay.</li>
+      <aside className="aside sticky">
+        <h2>Good to know</h2>
+        <ul>
+          <li>Keep your ID nearby. Your details must match it.</li>
+          <li>Progress saves automatically. You can leave and come back.</li>
+          <li>You can still edit after submitting, until you pay.</li>
         </ul>
-        <hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '1rem 0' }} />
-        <p className="small mb0"><b>Need help?</b> Hotline 0917-000-0000 (demo), 6 AM–6 PM</p>
+        <h2>Need help?</h2>
+        <p className="small" style={{ color: 'var(--text-2)' }}>Call 0917 000 0000 (demo)<br />Monday to Saturday, 6 AM to 6 PM</p>
       </aside>
     </div>
   );
@@ -209,9 +213,9 @@ export default function Apply() {
 function SavedIndicator({ at }) {
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 10000); return () => clearInterval(t); }, []);
-  if (!at) return <span className="badge badge-muted">Not saved yet</span>;
+  if (!at) return <span className="status">Not saved yet</span>;
   const s = Math.round((Date.now() - at) / 1000);
-  return <span className="badge badge-ok" role="status">✓ Saved {s < 10 ? 'just now' : s < 60 ? `${s}s ago` : `${Math.round(s / 60)} min ago`}</span>;
+  return <span className="status ok" role="status"><I.Check />Saved {s < 10 ? 'just now' : s < 60 ? `${s} seconds ago` : `${Math.round(s / 60)} min ago`}</span>;
 }
 
 // ---------- Review & submit ----------
@@ -246,19 +250,19 @@ function Review() {
     <>
       <AiCheck onOpenFlags={setOpenFlags} />
       <div className="card">
-        <div className="card-title"><h2 className="mb0">Review your details</h2><Fix f="F1" h="H3·H5" /></div>
-        <p className="muted small">Check everything against your ID. Use <b>Edit</b> to change a section; you'll come straight back here.</p>
+        <h2>Your answers <Fix f="F1" h="H3·H5" /></h2>
+        <p className="muted small">Compare each section with your ID. Change a section with Edit; you'll come straight back here.</p>
         {SECTIONS.map(([title, stepIdx, rows]) => (
-          <section key={title} style={{ marginBottom: '1rem' }}>
-            <div className="actions between section-label" style={{ margin: '1rem 0 .6rem' }}>
-              <span>{title}</span>
-              <button className="btn btn-ghost btn-sm" onClick={() => update({ applyStep: stepIdx, editReturn: true })}>Edit</button>
+          <section key={title}>
+            <div className="summary-head">
+              <h3>{title}</h3>
+              <button className="linkbtn small" onClick={() => update({ applyStep: stepIdx, editReturn: true })}>Edit<span className="sr-only"> {title}</span></button>
             </div>
             <dl className="summary">
               {rows.map(([k, l]) => (
                 <div key={k} style={{ display: 'contents' }}>
                   <dt>{l}</dt>
-                  <dd className={openFlags.includes(k) ? 'flagged' : ''}>{show(k)}{openFlags.includes(k) && <span className="badge badge-ai" style={{ marginLeft: '.4rem' }}>✦ check</span>}</dd>
+                  <dd className={openFlags.includes(k) ? 'flagged' : ''}>{show(k)}{openFlags.includes(k) && <> <span className="ai-tag">AI: check</span></>}</dd>
                 </div>
               ))}
             </dl>
@@ -266,18 +270,18 @@ function Review() {
         ))}
       </div>
       <div className="card">
-        <h2>Confirm &amp; submit</h2>
-        <div className="alert alert-info small"><span aria-hidden="true">ⓘ</span><span><strong>You can still make changes after submitting</strong>Edits stay open until you pay. After that, changes are made at the branch.</span></div>
+        <h2>Declaration</h2>
+        <p className="small" style={{ color: 'var(--text-2)' }}>You can still change your details after submitting, until you pay. After payment, corrections are made at the branch.</p>
         <label className="check">
           <input type="checkbox" checked={certified} onChange={(e) => { setCertified(e.target.checked); setErr(''); }} />
           <span>I reviewed my details and they match my ID. I understand that false statements are punishable by law.</span>
         </label>
-        {err && <span className="error-msg mt" role="alert">⚠ {err}</span>}
+        {err && <span className="error-msg mt" role="alert"><I.Alert />{err}</span>}
         <div className="actions between mt">
-          <button className="btn btn-ghost" onClick={() => update({ applyStep: 3 })}>← Back to edit</button>
+          <button className="btn btn-ghost" onClick={() => update({ applyStep: 3 })}><I.ArrowLeft /> Back</button>
           <button className="btn btn-primary" onClick={submit}>Submit application</button>
         </div>
-        {openFlags.length > 0 && <p className="small muted mt mb0">You have {openFlags.length} AI suggestion{openFlags.length > 1 ? 's' : ''} left to review. You can still submit; they're suggestions, not errors.</p>}
+        {openFlags.length > 0 && <p className="small muted mt mb0">{openFlags.length} AI suggestion{openFlags.length > 1 ? 's are' : ' is'} not reviewed yet. You can still submit: suggestions are not errors.</p>}
       </div>
     </>
   );

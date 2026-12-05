@@ -1,57 +1,60 @@
 import { useStore } from '../store.jsx';
 import { Fix } from '../ui.jsx';
+import * as I from '../icons.jsx';
 
 export default function Home() {
   const { state } = useStore();
   const signedIn = state.account?.verified;
   return (
     <>
-      <section className="hero">
-        <div>
-          <span className="badge badge-muted">Online application · Appointment · Payment</span>
-          <h1 style={{ marginTop: '.6rem' }}>Get your clearance in 4 clear steps <Fix f="F12" h="H8" /></h1>
-          <p className="lead">Create an account, fill in your details once, book a branch visit, and pay. You'll always see where you are and what's next.</p>
-          <div className="actions">
-            {signedIn
-              ? <a className="btn btn-primary" href="#/dashboard">Continue my application →</a>
-              : <a className="btn btn-primary" href="#/register">Start a new application</a>}
-            <a className="btn btn-secondary" href="#/register?mode=signin">I already have an account</a>
-          </div>
+      <header className="home-head">
+        <span className="eyebrow">Online application</span>
+        <h1>Apply for a clearance <Fix f="F12" h="H8" /></h1>
+        <p className="lead">Fill in your details online, book a branch visit, and pay. You'll need about 15 minutes and one valid ID.</p>
+        {signedIn && <a className="btn btn-primary" href="#/dashboard">Continue my application <I.ArrowRight /></a>}
+      </header>
+
+      {!signedIn && <>
+        <h2 className="sr-only">Choose how to start</h2>
+        <div className="choices">
+          <a href="#/register" className="choice">
+            <h2>First-time applicant <I.ArrowRight /></h2>
+            <p>You've never had a clearance, or your last one was issued before 2014.</p>
+          </a>
+          <a href="#/register?renew=1" className="choice">
+            <h2>Renewal <I.ArrowRight /></h2>
+            <p>You have a clearance issued in 2014 or later. Your saved details will be reused. <Fix f="F11" h="H2" /></p>
+          </a>
         </div>
-        <div className="card">
-          <h2>Which one are you?</h2>
-          <p className="muted small">Pick the option that matches you. You can't pick the wrong path. <Fix f="F11" h="H2" /></p>
-          <div className="grid-2" style={{ gap: '.75rem' }}>
-            <a href="#/register" className="card path" style={{ textDecoration: 'none', color: 'inherit', margin: 0 }}>
-              <span className="icon" aria-hidden="true">＋</span>
-              <b>First time applying</b>
-              <p className="mb0">Never had a clearance, or yours was issued before 2014.</p>
-            </a>
-            <a href="#/register?renew=1" className="card path" style={{ textDecoration: 'none', color: 'inherit', margin: 0 }}>
-              <span className="icon" aria-hidden="true">↻</span>
-              <b>Renewing</b>
-              <p className="mb0">You have a clearance from 2014 or later. We'll reuse your details.</p>
-            </a>
-          </div>
-          <div className="alert alert-info mt mb0">
-            <span aria-hidden="true">ⓘ</span>
-            <span><strong>First-time jobseeker?</strong> You may get your first clearance free under RA 11261. You'll be asked in the application.</span>
-          </div>
-        </div>
+        <p>Already started? <a href="#/register?mode=signin">Sign in to continue</a>.</p>
+      </>}
+
+      <section className="section">
+        <h2>How it works</h2>
+        <ol className="steps-list">
+          <li><b>Create an account</b><span>Email and mobile number, confirmed with a 6-digit code.</span></li>
+          <li><b>Fill in your details</b><span>Saved as you go. Checked for common mistakes before you submit.</span></li>
+          <li><b>Book a branch visit</b><span>Branches near your address are listed first.</span></li>
+          <li><b>Pay and visit</b><span>GCash, Maya, card, 7-Eleven, banks and more.</span></li>
+        </ol>
       </section>
 
-      <h2>How it works</h2>
-      <div className="steps-row">
-        <div><span className="badge badge-muted">Step 1</span><b>Create account</b><span className="muted small">Email + mobile, verified by a 6-digit code</span></div>
-        <div><span className="badge badge-muted">Step 2</span><b>Fill in your details</b><span className="muted small">Saved as you go. Checked before you submit.</span></div>
-        <div><span className="badge badge-muted">Step 3</span><b>Book a branch visit</b><span className="muted small">Nearest branches with open slots shown first</span></div>
-        <div><span className="badge badge-muted">Step 4</span><b>Pay &amp; visit</b><span className="muted small">GCash, Maya, card, 7-Eleven, banks &amp; more</span></div>
-      </div>
-
-      <div className="grid-3 mt">
-        <div className="card"><b>Verify a clearance</b><p className="muted small mb0">Employers can check if a clearance is authentic and valid.</p></div>
-        <div className="card"><b>Help &amp; contact</b><p className="muted small mb0">Hotline 0917-000-0000 (demo) · 6:00 AM–6:00 PM · <a href="#/changes">Contact page</a> <Fix f="F13" h="H10" /></p></div>
-        <div className="card"><b>Your privacy</b><p className="muted small mb0">Your data is used only to process your clearance (Data Privacy Act of 2012). You'll be asked for consent when you sign up, not on arrival. <Fix f="F7" h="H3" /></p></div>
+      <div className="split section">
+        <section>
+          <h2>Before you start</h2>
+          <ul style={{ paddingLeft: '1.2rem', color: 'var(--text-2)', margin: 0 }}>
+            <li>Have one valid government ID ready. Your details must match it exactly.</li>
+            <li>First-time jobseekers may get their first clearance free (RA 11261). You'll be asked during the application.</li>
+            <li>Your personal data is used only to process your clearance, under the Data Privacy Act of 2012. You give consent when you create your account. <Fix f="F7" h="H3" /></li>
+          </ul>
+        </section>
+        <aside className="aside">
+          <h2>Other services</h2>
+          <ul className="links-list" style={{ margin: 0 }}>
+            <li><b>Verify a clearance</b><span>For employers checking authenticity (not included in this prototype)</span></li>
+            <li><b>Help and contact</b><span>0917 000 0000 (demo), 6 AM to 6 PM <Fix f="F13" h="H10" /></span></li>
+          </ul>
+        </aside>
       </div>
     </>
   );
