@@ -94,7 +94,7 @@ export default function Appointment() {
                     <div className="small muted">{b.address}</div>
                     <p className="why mt"><b>{fmtDate(b.slot.date, { weekday: 'long', month: 'short', day: 'numeric' }, state.lang)}, {b.slot.period === 'am' ? t('morning', 'umaga') : t('afternoon', 'hapon')}</b> · {t(`${b.slot.left} slots left`, `${b.slot.left} slot na lang`)} · {t(`about ${b.km.toFixed(1)} km away`, `mga ${b.km.toFixed(1)} km ang layo`)}</p>
                     <div className="actions">
-                      {chosen ? <span className="status ok"><I.Check /> {t('Selected', 'Napili')}</span> : <button className={`btn btn-sm ${i === 0 ? 'btn-ai' : 'btn-secondary'}`} onClick={() => acceptAi(b)}>{t('Use this slot', 'Gamitin ang slot na ito')}</button>}
+                      {chosen ? <span className="status ok"><I.Check /> {t('Selected', 'Napili')}</span> : <button className={`btn btn-sm ${i === 0 && !sel.date ? 'btn-ai' : 'btn-secondary'}`} onClick={() => acceptAi(b)}>{t('Use this slot', 'Gamitin ang slot na ito')}</button>}
                       <button className="btn btn-ghost btn-sm" onClick={() => pickBranch(b.id)}>{t('Other times at this branch', 'Ibang oras sa branch na ito')}</button>
                     </div>
                   </article>
