@@ -51,14 +51,14 @@ export const useStore = () => useContext(Ctx);
 
 // Tiny hash router
 export function useRoute() {
-  const get = () => (window.location.hash.replace(/^#/, '').split('?')[0] || '/');
-  const [path, setPath] = useState(get);
+  // Track the full hash (path + query) so a query-only change still re-renders.
+  const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
-    const on = () => { setPath(get()); window.scrollTo(0, 0); };
+    const on = () => { setHash(window.location.hash); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return path;
+  return hash.replace(/^#/, '').split('?')[0] || '/';
 }
 export const go = (p) => { window.location.hash = p; };
 export const query = () => new URLSearchParams(window.location.hash.split('?')[1] || '');

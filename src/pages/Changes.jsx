@@ -30,7 +30,7 @@ export default function Changes() {
         <span className="eyebrow">Design rationale</span>
         <h1>What changed, and why</h1>
       </div>
-      <p className="lead">Each change in this prototype maps to a finding from the heuristic audit of the current site (Nielsen's 10 heuristics; severity 1 cosmetic to 4 catastrophic). Tip: turn on <b>Demo controls → Show heuristic tags</b> to see these labels inside the screens.</p>
+      <p className="lead">Each change in this prototype maps to a finding from the heuristic audit of the current site (Nielsen's 10 heuristics; severity 1 cosmetic to 4 catastrophic). Tip: turn on <b>Demo controls</b>, then <b>Show heuristic tags</b>, to see these labels inside the screens.</p>
       <div className="table-wrap">
         <table className="table">
           <thead><tr><th>#</th><th>Severity</th><th>Heuristic</th><th>Before (current site)</th><th>After (this redesign)</th><th></th></tr></thead>
