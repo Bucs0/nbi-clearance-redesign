@@ -2,7 +2,7 @@
 
 Live prototype: https://cvsu-hci-nbi-redesign.vercel.app
 
-A student HCI project (Cavite State University, Bacoor City Campus, BSCS) that redesigns the online
+A student HCI project (Cavite State University, Bacoor City Campus, BSCS 4-2) that redesigns the online
 NBI Clearance application flow using **Nielsen's 10 usability heuristics** and adds a
 **responsible AI feature**.
 
