@@ -363,6 +363,17 @@ fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
 /* =========================================================
    Demo panel & toast (always dark: presenter tool, not product UI)
    ========================================================= */
+.demo-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 50; background: #24272b; color: #f1f2f3; border: 1px solid #3a3e44; border-radius: 8px; padding: .55rem .85rem; font-weight: 600; font-size: .875rem; cursor: pointer; display: inline-flex; gap: .4rem; align-items: center; box-shadow: var(--shadow-pop); }
+.demo-panel { position: fixed; right: 16px; bottom: 66px; z-index: 50; width: 300px; max-width: calc(100vw - 32px); max-height: calc(100vh - 100px); overflow: auto; background: #24272b; color: #d9dcdf; border: 1px solid #3a3e44; border-radius: 10px; padding: 1rem; box-shadow: var(--shadow-pop); font-size: .875rem; }
+.demo-panel h3 { color: #fff; font-size: .9375rem; margin-bottom: .25rem; }
+.demo-panel .grp { margin-top: .9rem; }
+.demo-panel .grp > b { color: #fff; font-weight: 600; }
+.demo-panel .seg { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; margin-top: .4rem; }
+.demo-panel .seg button, .demo-panel .wide { background: #2f3338; color: #e6e8ea; border: 1px solid #454a51; border-radius: 6px; padding: .45rem .5rem; cursor: pointer; font-size: .8125rem; }
+.demo-panel .seg button.on { background: #f1f2f3; color: #17191b; border-color: #f1f2f3; font-weight: 600; }
+.demo-panel .wide { width: 100%; margin-top: .35rem; text-align: left; }
+.demo-panel .wide:hover, .demo-panel .seg button:hover:not(.on) { border-color: #6b7179; }
+.demo-panel label { display: flex; gap: .5rem; align-items: center; cursor: pointer; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #24272b; color: #f1f2f3; border: 1px solid #3a3e44; padding: .65rem 1rem; border-radius: 8px; z-index: 60; font-size: .9375rem; box-shadow: var(--shadow-pop); display: flex; gap: 1rem; align-items: center; max-width: calc(100vw - 32px); }
 .toast button { background: none; border: 0; color: #9fc3ff; font-weight: 700; cursor: pointer; text-decoration: underline; }
 
@@ -424,9 +435,13 @@ legend.h2 { font-size: 1.375rem; font-weight: 650; color: var(--text); margin-bo
 textarea.input { resize: vertical; min-height: 80px; font: inherit; }
 
 /* Facilitator recording indicator */
+.rec { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; display: inline-block; }
+.demo-panel .mini { display: flex; flex-direction: column; gap: .2rem; font-size: .75rem; color: #b8bdc3; }
+.demo-panel select { background: #2f3338; color: #e6e8ea; border: 1px solid #454a51; border-radius: 6px; padding: .35rem .4rem; font-size: .8125rem; }
+.demo-panel .wide.start { background: #f1f2f3; color: #17191b; border-color: #f1f2f3; font-weight: 600; text-align: center; }
 
 @media print {
-  .concept-bar, .topbar, .footer, .rating, .toast, .actions { display: none !important; }
+  .concept-bar, .topbar, .footer, .rating, .demo-toggle, .demo-panel, .toast, .actions { display: none !important; }
   body { background: #fff; }
 }
 
