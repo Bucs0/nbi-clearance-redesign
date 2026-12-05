@@ -55,7 +55,7 @@ export default function Home() {
           <h2>{t('Other services', 'Iba pang serbisyo')}</h2>
           <ul className="links-list" style={{ margin: 0 }}>
             <li><b>{t('Verify a clearance', 'I-verify ang clearance')}</b><span>{t('For employers checking authenticity (not included in this prototype)', 'Para sa employer na nagsusuri kung tunay (wala sa prototype na ito)')}</span></li>
-            <li><b>{t('Help and contact', 'Tulong at kontak')}</b><span>{t('0917 000 0000 (demo), 6 AM to 6 PM', '0917 000 0000 (demo), 6 AM hanggang 6 PM')} <Fix f="F13" h="H10" /></span></li>
+            <li><b>{t('Help and contact', 'Tulong at kontak')}</b><span>{t('0917 000 0000 (demo), 6 AM to 6 PM', '0917 000 0000 (demo), 6 AM hanggang 6 PM')}</span></li>
           </ul>
         </aside>
       </div>

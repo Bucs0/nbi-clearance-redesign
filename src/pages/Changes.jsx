@@ -12,7 +12,6 @@ const ROWS = [
   ['F10', 3, 'H6 · H5', 'Suffix must be typed in First Name; hint vanishes while typing', 'Separate Suffix field; persistent hint under First name; AI catches leftovers', '#/apply'],
   ['F11', 2, 'H2 · H10', 'Jargon: "MNU if no middle name", "Type NA", "(2014 onwards)"', 'Plain-language checkboxes ("I have no middle name", "Not known") and helper text', '#/apply'],
   ['F12', 3, 'H8', 'Homepage crams sign-in, banner, video, eServices and the full form', 'Focused home: one main action, two clear paths, 4-step overview', '#/'],
-  ['F13', 2, 'H10', '"Contact Us" link goes back to the homepage', 'Help hotline and hours visible on every key screen', '#/'],
   ['F14', 1, 'H8 · H4', 'Typos and ALL-CAPS text throughout', 'Sentence case, proofread copy, consistent tone', '#/'],
   ['F15', 3, 'H9 · H3', 'Session timeout during the long form loses work', 'Autosave with a visible "Saved just now" indicator; Save & exit', '#/apply'],
   ['F16', 2, 'H4', 'Yes/No question uses checkboxes', 'Radio cards with an explanation of each choice', '#/register'],
@@ -20,7 +19,7 @@ const ROWS = [
   ['F18', 2, 'H7', '100+ branches in one alphabetical list', 'Search, sort by distance, and AI "Suggested for you"', '#/appointment'],
   ['F19', 3, 'H6 · H10', 'Time picked via tiny "AM/PM N slots" chips; instruction in a footnote', 'Large labeled Morning/Afternoon buttons with slots left; full days disabled', '#/appointment'],
   ['F20', 2, 'H1 · H8', 'Truncated payment labels; steps and fees shown only after choosing', 'Full names, fee, how-it-works and status on every channel card', '#/payment'],
-  ['F21', 2, 'H1', 'OTP says it shows the last 4 digits but shows "XXXX-XXX-"', 'Masked number shown (0917•••4567) with "Wrong number? Change it"', '#/register'],
+  ['F21', 2, 'H3', 'OTP pop-up offers only "Re-send": no way to fix a mistyped mobile number', '"Wrong number? Change it" link next to the masked number (0917•••4567)', '#/register'],
 ];
 
 export default function Changes() {

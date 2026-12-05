@@ -188,7 +188,7 @@ function Otp({ mobile, onBack, onDone }) {
   return (
     <form onSubmit={submit} noValidate>
       <h1>{t('Verify your mobile number', 'I-verify ang iyong mobile number')}</h1>
-      <p>{t('We sent a 6-digit code to', 'Nagpadala kami ng 6-digit code sa')} <b>{mask(mobile)}</b>. <button type="button" className="linkbtn" onClick={onBack}>{t('Wrong number? Change it', 'Maling numero? Palitan')}</button> <Fix f="F21" h="H1" /></p>
+      <p>{t('We sent a 6-digit code to', 'Nagpadala kami ng 6-digit code sa')} <b>{mask(mobile)}</b>. <button type="button" className="linkbtn" onClick={onBack}>{t('Wrong number? Change it', 'Maling numero? Palitan')}</button> <Fix f="F21" h="H3" /></p>
       <div className="alert alert-info"><I.Info /><span><strong>{t('Prototype: use code 123456', 'Prototype: gamitin ang code na 123456')}</strong>{t('No real text message is sent.', 'Walang totoong text na ipinapadala.')}</span></div>
       <Field label={t('6-digit code', '6-digit code')} id="otp" error={err}>
         <Input id="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(v) => { setCode(v.replace(/\D/g, '')); setErr(''); }} error={err} style={{ fontSize: '1.4rem', letterSpacing: '.4em', maxWidth: 240 }} />
