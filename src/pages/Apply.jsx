@@ -256,7 +256,7 @@ function Review() {
           <section key={title}>
             <div className="summary-head">
               <h3>{title}</h3>
-              <button className="linkbtn small" onClick={() => update({ applyStep: stepIdx, editReturn: true })}>Edit<span className="sr-only"> {title}</span></button>
+              <button className="btn btn-secondary btn-sm" onClick={() => update({ applyStep: stepIdx, editReturn: true })}>Edit<span className="sr-only"> {title}</span></button>
             </div>
             <dl className="summary">
               {rows.map(([k, l]) => (

@@ -101,7 +101,7 @@ export default function Appointment() {
             <p className="ai-disclose">Suggestions are generated automatically and only use your home address. If you'll be near work or school instead, choose any branch below.</p>
           </section>
         )}
-        {ai.status === 'off' && <p className="small"><button className="linkbtn" onClick={loadAi}>Show suggested branches</button></p>}
+        {ai.status === 'off' && <p className="small"><button className="btn btn-secondary btn-sm" onClick={loadAi}>Show suggested branches</button></p>}
 
         <section className="card">
           <h2>Choose a branch</h2>
@@ -116,7 +116,7 @@ export default function Appointment() {
             {list.map((b) => (
               <button key={b.id} role="option" aria-selected={sel.branchId === b.id} className={`branch${sel.branchId === b.id ? ' on' : ''}`} onClick={() => pickBranch(b.id)}>
                 <span><b>{b.name}</b><small>{b.address}</small></span>
-                {b.km != null && <span className="km">{b.km.toFixed(1)} km</span>}
+                {sel.branchId === b.id ? <span className="sel"><I.Check /> Selected</span> : b.km != null && <span className="km">{b.km.toFixed(1)} km</span>}
               </button>
             ))}
           </div>

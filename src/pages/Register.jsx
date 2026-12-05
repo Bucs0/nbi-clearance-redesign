@@ -126,7 +126,7 @@ function Create({ renew }) {
 
           <label className="check" id="r-consent" tabIndex={-1}>
             <input type="checkbox" checked={f.consent} onChange={(e) => set('consent')(e.target.checked)} />
-            <span>I agree that my data will be used only to process my clearance, under the Data Privacy Act of 2012. <button type="button" className="btn-ghost" style={{ border: 0, background: 'none', color: 'var(--primary)', textDecoration: 'underline', cursor: 'pointer', padding: 0 }} onClick={() => setShowPrivacy(!showPrivacy)}>{showPrivacy ? 'Hide' : 'Read'} the privacy notice</button> <Fix f="F7" h="H3" /></span>
+            <span>I agree that my data will be used only to process my clearance, under the Data Privacy Act of 2012. <button type="button" className="linkbtn" onClick={() => setShowPrivacy(!showPrivacy)}>{showPrivacy ? 'Hide' : 'Read'} the privacy notice</button> <Fix f="F7" h="H3" /></span>
           </label>
           {err.consent && <span className="error-msg" role="alert"><I.Alert />{err.consent}</span>}
           {showPrivacy && (

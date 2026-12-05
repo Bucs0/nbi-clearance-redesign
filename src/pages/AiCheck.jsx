@@ -56,7 +56,7 @@ export default function AiCheck({ onOpenFlags }) {
     return (
       <div className="alert alert-info">
         <I.Info />
-        <span><strong>Automatic check is off</strong>Compare your details with your ID below. <button className="linkbtn" onClick={start}>Turn the check back on</button></span>
+        <span><strong>Automatic check is off</strong>Compare your details with your ID below. <br /><button className="btn btn-secondary btn-sm" style={{ marginTop: '.5rem' }} onClick={start}>Turn the check back on</button></span>
       </div>
     );
   }
