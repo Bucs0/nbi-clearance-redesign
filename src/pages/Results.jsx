@@ -1,10 +1,12 @@
 import { useTests, TASKS, AI_ITEMS, susGrade, toCSV, clearResults, deleteSession } from '../usability.js';
 import { useStore } from '../store.jsx';
+import { BRANCHES, fmtDate } from '../data.js';
 
 const mmss = (s) => (s == null ? '-' : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`);
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const fmt = (n, d = 1) => (n == null ? '-' : n.toFixed(d).replace(/\.0$/, ''));
 const OUTCOME = { success: 'Completed', 'gave-up': 'Gave up' };
+const booked = (b) => { const [id, date, per] = b.split(' '); return `${BRANCHES.find((x) => x.id === id)?.name || id}, ${fmtDate(date)} ${per.toUpperCase()}`; };
 
 // Facilitator view of the recorded usability sessions. Everything here comes from real test runs in this browser.
 export default function Results() {
@@ -75,7 +77,7 @@ export default function Results() {
           <h2>Every attempt</h2>
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Participant</th><th>Task</th><th>Result</th><th>Time</th><th>Errors</th><th>AI actions</th><th>T2 fixed</th><th></th></tr></thead>
+              <thead><tr><th>Participant</th><th>Task</th><th>Result</th><th>Time</th><th>Errors</th><th>AI actions</th><th>T2 fixed / T3 booked</th><th></th></tr></thead>
               <tbody>
                 {sessions.map((s) => (
                   <tr key={s.start}>
@@ -85,7 +87,7 @@ export default function Results() {
                     <td>{mmss(s.seconds)}</td>
                     <td>{s.errors}</td>
                     <td>{['fix', 'edit', 'keep', 'undo', 'off'].filter((k) => s.ai[k]).map((k) => `${{ fix: 'Apply fix', edit: 'Edit myself', keep: "It's correct", undo: 'Undo', off: 'Turned off' }[k]} ×${s.ai[k]}`).join(', ') || (s.task === 'T3' ? (s.aiBranch ? 'Used suggestion' : 'Picked own branch') : '-')}</td>
-                    <td>{s.fixed == null ? '-' : `${s.fixed}/5`}</td>
+                    <td>{s.fixed != null ? `${s.fixed}/5` : s.booked ? booked(s.booked) : '-'}</td>
                     <td><button className="btn btn-secondary btn-sm" onClick={() => deleteSession(s.start)}>Delete<span className="sr-only"> {s.participant} {s.task}</span></button></td>
                   </tr>
                 ))}

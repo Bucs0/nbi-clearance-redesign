@@ -62,6 +62,8 @@ export function finishTask(outcome, state) {
     ...a, end, seconds: Math.round((end - a.start) / 1000), outcome,
     fixed: a.task === 'T2' ? mistakesFixed(state.profile) : null,
     aiBranch: a.task === 'T3' ? !!state.appointment?.viaAI : null,
+    booked: a.task === 'T3' && state.appointment ? `${state.appointment.branchId} ${state.appointment.date} ${state.appointment.period}` : null,
+    channel: a.task === 'T3' ? state.payment?.channelId ?? null : null,
   };
   write({ ...data, active: null, sessions: [...data.sessions, session] });
   return session;
@@ -117,10 +119,10 @@ const cell = (v) => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 export function toCSV(d = data) {
-  const rows = [['participant', 'task', 'outcome', 'seconds', 'validation_errors', 'mistakes_fixed_of_5', 'used_ai_branch', 'ai_apply_fix', 'ai_edit_myself', 'ai_its_correct', 'ai_undo', 'ai_turned_off', 'started']];
+  const rows = [['participant', 'task', 'outcome', 'seconds', 'validation_errors', 'mistakes_fixed_of_5', 'used_ai_branch', 'ai_apply_fix', 'ai_edit_myself', 'ai_its_correct', 'ai_undo', 'ai_turned_off', 'booked', 'channel', 'started']];
   for (const s of d.sessions) {
     rows.push([s.participant, s.task, s.outcome, s.seconds, s.errors, s.fixed, s.aiBranch == null ? '' : s.aiBranch ? 'yes' : 'no',
-      s.ai.fix, s.ai.edit, s.ai.keep, s.ai.undo, s.ai.off, new Date(s.start).toISOString()]);
+      s.ai.fix, s.ai.edit, s.ai.keep, s.ai.undo, s.ai.off, s.booked, s.channel, new Date(s.start).toISOString()]);
   }
   rows.push([]);
   rows.push(['participant', 'sus_score', ...SUS.map((_, i) => `sus_q${i + 1}`), ...AI_ITEMS.map((_, i) => `ai_q${i + 1}`), 'most_confusing', 'would_change']);
